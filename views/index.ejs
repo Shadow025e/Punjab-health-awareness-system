@@ -1,0 +1,458 @@
+<!-- Hero Section -->
+<div class="max-w-7xl mx-auto mb-12">
+    <div class="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 rounded-[3rem] p-12 text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -mr-48 -mt-48"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-white/10 rounded-full -ml-36 -mb-36"></div>
+        
+        <div class="relative z-10">
+            <h1 class="text-5xl md:text-6xl font-black mb-4">Your Health, Our Priority</h1>
+            <p class="text-xl text-blue-100 mb-8 max-w-2xl">Access comprehensive health information, AI-powered symptom analysis, and emergency resources for Punjab.</p>
+            
+            <div class="flex flex-wrap gap-4">
+                <a href="/symptoms" class="bg-white text-blue-700 px-8 py-4 rounded-2xl font-bold hover:bg-blue-50 transition shadow-xl flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    AI Symptom Checker
+                </a>
+                <a href="/resources" class="bg-blue-800 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-900 transition border-2 border-white/20">
+                    Find Healthcare Facilities
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="max-w-7xl mx-auto space-y-12">
+    
+    <!-- Alerts and Emergency Section -->
+    <div class="grid lg:grid-cols-3 gap-8">
+        
+        <!-- Live Health Alerts -->
+        <div class="lg:col-span-2 bg-white rounded-[2.5rem] shadow-xl border border-red-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-50 to-orange-50 p-6 border-b border-red-100">
+                <div class="flex items-center gap-3">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                    <h2 class="text-2xl font-black text-red-900">Active Health Alerts</h2>
+                </div>
+            </div>
+            
+            <div id="alertsContainer" class="p-6 space-y-4 max-h-[450px] overflow-y-auto custom-scrollbar-red">
+                <% if (alerts && alerts.length > 0) { %>
+                    <% alerts.forEach((alert, idx) => { %>
+                        <div class="bg-red-50 p-5 rounded-2xl border-l-4 border-red-500 hover:shadow-md transition alert-card" data-alert-id="<%= alert._id %>">
+                            <div class="flex items-start justify-between mb-2">
+                                <h4 class="font-black text-red-800 text-lg"><%= alert.diseaseName %></h4>
+                                <span class="bg-red-600 text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">ALERT</span>
+                            </div>
+                            <p class="text-sm text-red-700 font-medium mb-2">📍 <%= alert.location %></p>
+                            <p class="text-sm text-gray-700 leading-relaxed"><%= alert.description %></p>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="text-center py-8 text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p class="font-semibold">No active health alerts</p>
+                        <p class="text-sm">All clear in your area</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="bg-gradient-to-br from-blue-900 to-blue-950 rounded-[2.5rem] shadow-xl text-white overflow-hidden">
+            <div class="p-6 border-b border-white/10">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <span class="text-2xl">🚑</span>
+                    Emergency Hotlines
+                </h2>
+            </div>
+            
+            <div id="emergencyContainer" class="p-6 space-y-3 max-h-[450px] overflow-y-auto custom-scrollbar">
+                <% if (emergencyLinks && emergencyLinks.length > 0) { %>
+                    <% emergencyLinks.forEach((link, index) => { %>
+                        <div class="space-y-2">
+                            <button onclick="toggleBox('box-<%= index %>')" class="w-full flex items-center justify-between p-4 bg-white/10 rounded-2xl border border-white/10 hover:bg-white/20 transition backdrop-blur">
+                                <span class="font-bold text-sm"><%= link.label %></span>
+                                <svg class="w-5 h-5 toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            
+                            <div id="box-<%= index %>" style="display: none;" class="bg-white/5 p-4 rounded-xl border border-white/10 animate-slideDown backdrop-blur">
+                                <div class="space-y-3">
+                                    <div>
+                                        <p class="text-xs font-bold text-blue-300 uppercase tracking-wide mb-1">Phone</p>
+                                        <a href="tel:<%= link.phone %>" class="text-lg font-bold text-white underline hover:text-blue-200">
+                                            <%= link.phone || 'Not Available' %>
+                                        </a>
+                                    </div>
+                                    <% if (link.website) { %>
+                                    <div>
+                                        <p class="text-xs font-bold text-blue-300 uppercase tracking-wide mb-1">Website</p>
+                                        <p class="text-xs break-all text-blue-100"><%= link.website %></p>
+                                    </div>
+                                    <% } %>
+                                    <% if (link.address) { %>
+                                    <div>
+                                        <p class="text-xs font-bold text-blue-300 uppercase tracking-wide mb-1">Address</p>
+                                        <p class="text-xs text-blue-100 leading-relaxed"><%= link.address %></p>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Disease Reports -->
+    <section>
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="text-3xl font-black text-blue-900 mb-2">Latest Disease Information</h2>
+                <p class="text-gray-600">Stay informed about common health conditions</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="scrollDiseases('left')" class="w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-full flex items-center justify-center shadow-lg transition hover:scale-110">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <button onclick="scrollDiseases('right')" class="w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-full flex items-center justify-center shadow-lg transition hover:scale-110">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="diseaseContainer" class="flex overflow-x-auto pb-6 space-x-6 snap-x scroll-smooth" style="scrollbar-width: thin; scrollbar-color: #2563eb #e0e7ff;">
+            <% diseases.forEach(disease => { %>
+                <div class="snap-start flex-none w-80 bg-white rounded-[2.5rem] shadow-xl p-7 border border-blue-100 hover:shadow-2xl hover:scale-105 transition duration-300">
+                    <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center text-white text-2xl font-black mb-4 shadow-lg">
+                        <%= disease.name.charAt(0) %>
+                    </div>
+                    <h3 class="text-xl font-black text-blue-900 mb-3"><%= disease.name %></h3>
+                    <p class="text-sm text-gray-600 line-clamp-3 mb-4 leading-relaxed"><%= disease.description %></p>
+                    <button onclick="window.location.href='/disease/<%= disease._id %>'" class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-bold text-sm hover:from-blue-700 hover:to-blue-800 transition shadow-lg">
+                        View Details
+                    </button>
+                </div>
+            <% }) %>
+        </div>
+    </section>
+
+    <!-- Health Quick Facts -->
+    <section>
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-black text-blue-900 mb-2">Health Quick Facts</h2>
+            <p class="text-gray-600">Important health information you should know</p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <% facts.forEach(fact => { %>
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-blue-100 hover:shadow-2xl transition duration-300">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-4xl mb-4">
+                        <%= fact.emoji %>
+                    </div>
+                    <h4 class="font-black text-blue-900 text-lg mb-3"><%= fact.title %></h4>
+                    <p class="text-sm text-gray-600 leading-relaxed"><%= fact.content %></p>
+                </div>
+            <% }) %>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-[3rem] p-12 text-white text-center shadow-2xl">
+        <h2 class="text-3xl font-black mb-4">Need Medical Assistance?</h2>
+        <p class="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">Get instant health guidance with our AI-powered symptom checker or find nearby healthcare facilities</p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="/symptoms" class="bg-white text-blue-700 px-8 py-4 rounded-2xl font-bold hover:bg-blue-50 transition shadow-xl">
+                Check Symptoms Now
+            </a>
+            <a href="/prevention" class="bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-900 transition border-2 border-white/30">
+                Prevention Tips
+            </a>
+            <a href="/community" class="bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-900 transition border-2 border-white/30">
+                Community Stories
+            </a>
+        </div>
+    </section>
+</div>
+
+<script>
+// Check for new alerts every 30 seconds
+let knownAlertIds = new Set();
+
+// Initialize known alerts on page load
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.alert-card').forEach(card => {
+        knownAlertIds.add(card.dataset.alertId);
+    });
+    
+    // Real-time alert updates using Socket.IO (replaces polling)
+    socket.on('new-alert', (alert) => {
+        console.log('🚨 New alert received:', alert);
+        
+        // Show notification
+        showAlertNotification();
+        
+        // Add alert to the list with animation
+        addNewAlert(alert);
+    });
+});
+
+
+function showAlertNotification() {
+    // Create floating notification
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-24 right-6 bg-red-600 text-white px-6 py-4 rounded-2xl shadow-2xl z-50 animate-slideInRight';
+    notification.innerHTML = `
+        <div class="flex items-center gap-3">
+            <span class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+            </span>
+            <div>
+                <p class="font-bold">New Health Alert!</p>
+                <p class="text-sm text-red-100">Check the latest updates</p>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 5 seconds
+    setTimeout(() => {
+        notification.classList.add('animate-slideOutRight');
+        setTimeout(() => notification.remove(), 500);
+    }, 5000);
+}
+
+function refreshAlerts(alerts) {
+    const container = document.getElementById('alertsContainer');
+    
+    // Clear existing alerts
+    container.innerHTML = '';
+    knownAlertIds.clear();
+    
+    if (alerts && alerts.length > 0) {
+        alerts.forEach((alert, idx) => {
+            knownAlertIds.add(alert._id);
+            
+            const alertCard = document.createElement('div');
+            alertCard.className = 'bg-red-50 p-5 rounded-2xl border-l-4 border-red-500 hover:shadow-md transition alert-card animate-scaleIn';
+            alertCard.dataset.alertId = alert._id;
+            alertCard.style.animationDelay = `${idx * 0.1}s`;
+            
+            alertCard.innerHTML = `
+                <div class="flex items-start justify-between mb-2">
+                    <h4 class="font-black text-red-800 text-lg">${alert.diseaseName}</h4>
+                    <span class="bg-red-600 text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">ALERT</span>
+                </div>
+                <p class="text-sm text-red-700 font-medium mb-2">📍 ${alert.location}</p>
+                <p class="text-sm text-gray-700 leading-relaxed">${alert.description}</p>
+            `;
+            
+            container.appendChild(alertCard);
+        });
+    } else {
+        container.innerHTML = `
+            <div class="text-center py-8 text-gray-500">
+                <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <p class="font-semibold">No active health alerts</p>
+                <p class="text-sm">All clear in your area</p>
+            </div>
+        `;
+    }
+}
+
+// Add new alert dynamically with animation
+function addNewAlert(alert) {
+    const container = document.getElementById('alertsContainer');
+    
+    // Check if already exists
+    if (knownAlertIds.has(alert._id)) return;
+    knownAlertIds.add(alert._id);
+    
+    // Remove "no alerts" message if exists
+    if (container.querySelector('.text-center')) {
+        container.innerHTML = '';
+    }
+    
+    // Create alert card
+    const alertCard = document.createElement('div');
+    alertCard.className = 'bg-red-50 p-5 rounded-2xl border-l-4 border-red-500 hover:shadow-md transition alert-card animate-scaleIn';
+    alertCard.dataset.alertId = alert._id;
+    
+    alertCard.innerHTML = `
+        <div class="flex items-start justify-between mb-2">
+            <h4 class="font-black text-red-800 text-lg">${alert.diseaseName}</h4>
+            <span class="bg-red-600 text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">NEW</span>
+        </div>
+        <p class="text-sm text-red-700 font-medium mb-2">📍 ${alert.location}</p>
+        <p class="text-sm text-gray-700 leading-relaxed">${alert.description}</p>
+    `;
+    
+    // Prepend to show newest first
+    container.insertBefore(alertCard, container.firstChild);
+}
+
+function toggleBox(id) {
+    var x = document.getElementById(id);
+    var button = document.querySelector(`button[onclick="toggleBox('${id}')"]`);
+    var icon = button.querySelector('.toggle-icon');
+    
+    if (x.style.display === "none") {
+        x.style.display = "block";
+        icon.style.transform = "rotate(180deg)";
+    } else {
+        x.style.display = "none";
+        icon.style.transform = "rotate(0deg)";
+    }
+}
+
+function scrollDiseases(direction) {
+    const container = document.getElementById('diseaseContainer');
+    const scrollAmount = 350; // Width of one card + gap
+    
+    if (direction === 'left') {
+        container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    } else {
+        container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+}
+</script>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    
+    /* Animations */
+    @keyframes fadeIn { 
+        from { opacity: 0; } 
+        to { opacity: 1; } 
+    }
+    .animate-fadeIn { 
+        animation: fadeIn 0.3s ease; 
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .animate-slideDown {
+        animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    .animate-slideInRight {
+        animation: slideInRight 0.4s ease;
+    }
+    
+    @keyframes slideOutRight {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+    }
+    .animate-slideOutRight {
+        animation: slideOutRight 0.4s ease;
+    }
+    
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    .animate-scaleIn {
+        animation: scaleIn 0.4s ease;
+    }
+    
+    /* Custom scrollbar for alerts container (vertical) */
+    .custom-scrollbar-red::-webkit-scrollbar {
+        width: 8px;
+    }
+    .custom-scrollbar-red::-webkit-scrollbar-track {
+        background: #fee2e2;
+        border-radius: 10px;
+    }
+    .custom-scrollbar-red::-webkit-scrollbar-thumb {
+        background: #dc2626;
+        border-radius: 10px;
+    }
+    .custom-scrollbar-red::-webkit-scrollbar-thumb:hover {
+        background: #b91c1c;
+    }
+    
+    /* Custom scrollbar for emergency container */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Custom scrollbar for disease container */
+    #diseaseContainer::-webkit-scrollbar {
+        height: 8px;
+    }
+    #diseaseContainer::-webkit-scrollbar-track {
+        background: #e0e7ff;
+        border-radius: 10px;
+    }
+    #diseaseContainer::-webkit-scrollbar-thumb {
+        background: #2563eb;
+        border-radius: 10px;
+    }
+    #diseaseContainer::-webkit-scrollbar-thumb:hover {
+        background: #1d4ed8;
+    }
+    
+    /* Smooth transition for toggle icons */
+    .toggle-icon {
+        transition: transform 0.3s ease;
+    }
+</style>

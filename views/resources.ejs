@@ -1,0 +1,223 @@
+<!-- Healthcare Resources Page -->
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-black text-blue-900 mb-4">Healthcare Resources</h1>
+        <p class="text-blue-700 text-lg font-medium">Find hospitals, pharmacies, and medical facilities in Punjab</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <p class="text-red-800"><%= error %></p>
+        </div>
+    <% } %>
+
+    <!-- Search and Filter Section -->
+    <div class="bg-white p-6 rounded-[2.5rem] shadow-xl border border-blue-100 mb-8">
+        <h2 class="text-xl font-bold text-blue-900 mb-4">Search Resources</h2>
+        <form action="/resources" method="GET" class="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div>
+                <input type="text" name="search" placeholder="Search by name or address..." 
+                    value="<%= filters.search || '' %>"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-transparent">
+            </div>
+            <div>
+                <select name="type" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400">
+                    <option value="">All Types</option>
+                    <% if (typeof types !== 'undefined' && types.length > 0) { %>
+                        <% types.forEach(type => { %>
+                            <option value="<%= type %>" <%= filters.type === type ? 'selected' : '' %>><%= type %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+            <div>
+                <select name="category" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400">
+                    <option value="">All Categories</option>
+                    <% if (typeof categories !== 'undefined' && categories.length > 0) { %>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+            <div>
+                <input type="text" name="city" placeholder="Enter city..." 
+                    value="<%= filters.city || '' %>"
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-transparent">
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+                    Search
+                </button>
+                <label class="flex items-center">
+                    <input type="checkbox" name="emergency" value="true" <%= filters.emergency === 'true' ? 'checked' : '' %> class="mr-2">
+                    <span class="text-sm">24/7</span>
+                </label>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Summary -->
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold text-gray-800">
+            <% if (typeof total !== 'undefined') { %>
+                <%= total %> Resource<%= total !== 1 ? 's' : '' %> Found
+            <% } else { %>
+                Resources
+            <% } %>
+        </h3>
+        <% if (filters && Object.values(filters).some(f => f && f.trim())) { %>
+            <a href="/resources" class="text-blue-600 hover:text-blue-800">Clear Filters</a>
+        <% } %>
+    </div>
+
+    <!-- Resources List -->
+    <div class="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        <% if (typeof resources !== 'undefined' && resources.length > 0) { %>
+            <% resources.forEach(resource => { %>
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 hover:border-blue-300 transition">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-blue-900 mb-1"><%= resource.name %></h3>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full font-medium">
+                                    <%= resource.type %>
+                                </span>
+                                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+                                    <%= resource.category %>
+                                </span>
+                                <% if (resource.emergencyServices) { %>
+                                    <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">24/7</span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <% if (resource.rating && resource.rating.average > 0) { %>
+                            <div class="text-right">
+                                <div class="text-yellow-500 text-sm">
+                                    <%= '★'.repeat(Math.floor(resource.rating.average)) %><%= '☆'.repeat(5 - Math.floor(resource.rating.average)) %>
+                                </div>
+                                <div class="text-xs text-gray-500"><%= resource.rating.count %> reviews</div>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start">
+                            <svg class="w-4 h-4 text-gray-500 mt-1 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <div>
+                                <p class="text-gray-700"><%= resource.address %></p>
+                                <p class="text-blue-600 font-medium"><%= resource.city %></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                            </svg>
+                            <a href="tel:<%= resource.contact %>" class="text-blue-600 hover:underline font-medium">
+                                <%= resource.contact %>
+                            </a>
+                        </div>
+
+                        <% if (resource.email) { %>
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <a href="mailto:<%= resource.email %>" class="text-blue-600 hover:underline text-xs">
+                                    <%= resource.email %>
+                                </a>
+                            </div>
+                        <% } %>
+
+                        <% if (resource.operatingHours) { %>
+                            <div class="flex items-start">
+                                <svg class="w-4 h-4 text-gray-500 mt-1 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div class="text-xs text-gray-600">
+                                    <p>Weekdays: <%= resource.operatingHours.weekdays %></p>
+                                    <p>Weekends: <%= resource.operatingHours.weekends %></p>
+                                </div>
+                            </div>
+                        <% } %>
+
+                        <% if (resource.specializations && resource.specializations.length > 0) { %>
+                            <div class="mt-3">
+                                <p class="text-xs text-gray-500 mb-1">Specializations:</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <% resource.specializations.slice(0, 3).forEach(spec => { %>
+                                        <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
+                                            <%= spec %>
+                                        </span>
+                                    <% }) %>
+                                    <% if (resource.specializations.length > 3) { %>
+                                        <span class="text-xs text-gray-500">+<%= resource.specializations.length - 3 %> more</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% } %>
+
+                        <% if (resource.website) { %>
+                            <div class="pt-2 border-t border-gray-100">
+                                <a href="<%= resource.website %>" target="_blank" class="text-blue-600 hover:underline text-xs">
+                                    Visit Website →
+                                </a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="col-span-full">
+                <div class="text-center py-12 bg-gray-50 rounded-2xl">
+                    <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                    <h3 class="text-xl font-medium text-gray-600 mb-2">No Resources Found</h3>
+                    <p class="text-gray-500">Try adjusting your search criteria or check back later.</p>
+                    <a href="/resources" class="inline-block mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                        View All Resources
+                    </a>
+                </div>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Quick Access Emergency Contacts -->
+    <div class="mt-12 bg-red-50 border border-red-200 rounded-2xl p-6">
+        <h3 class="text-xl font-bold text-red-800 mb-4">Emergency Contacts</h3>
+        <div class="grid md:grid-cols-3 gap-4">
+            <a href="tel:102" class="flex items-center p-4 bg-white rounded-lg border border-red-200 hover:border-red-400 transition">
+                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                    🚑
+                </div>
+                <div>
+                    <p class="font-bold text-red-800">Emergency</p>
+                    <p class="text-red-600 text-sm">102</p>
+                </div>
+            </a>
+            <a href="tel:108" class="flex items-center p-4 bg-white rounded-lg border border-red-200 hover:border-red-400 transition">
+                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                    🏥
+                </div>
+                <div>
+                    <p class="font-bold text-red-800">Ambulance</p>
+                    <p class="text-red-600 text-sm">108</p>
+                </div>
+            </a>
+            <a href="tel:1075" class="flex items-center p-4 bg-white rounded-lg border border-red-200 hover:border-red-400 transition">
+                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                    💊
+                </div>
+                <div>
+                    <p class="font-bold text-red-800">Poison Control</p>
+                    <p class="text-red-600 text-sm">1075</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>

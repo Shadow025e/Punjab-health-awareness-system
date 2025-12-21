@@ -1,0 +1,192 @@
+<!-- Feedback Management Page -->
+<div class="max-w-7xl mx-auto px-4 py-10">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-blue-900">Feedback Management</h1>
+            <p class="text-blue-600 mt-2">Review and respond to user feedback</p>
+        </div>
+        <a href="/admin/dashboard" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-700 transition">
+            ← Dashboard
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white p-6 rounded-2xl shadow-lg mb-8">
+        <h3 class="text-lg font-bold text-gray-800 mb-4">Filter Feedback</h3>
+        <form method="GET" class="grid md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select name="status" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="all" <%= (filters.status === 'all' || !filters.status) ? 'selected' : '' %>>All Status</option>
+                    <% if (typeof statuses !== 'undefined') { %>
+                        <% statuses.forEach(status => { %>
+                            <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ') %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                <select name="type" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="all" <%= (filters.type === 'all' || !filters.type) ? 'selected' : '' %>>All Types</option>
+                    <% if (typeof types !== 'undefined') { %>
+                        <% types.forEach(type => { %>
+                            <option value="<%= type %>" <%= filters.type === type ? 'selected' : '' %>><%= type.charAt(0).toUpperCase() + type.slice(1).replace('_', ' ') %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+            
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition">
+                    Apply Filters
+                </button>
+            </div>
+            
+            <div class="flex items-end">
+                <a href="/admin/manage-feedback" class="w-full bg-gray-500 text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-600 transition text-center">
+                    Clear Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="space-y-6">
+        <% if (typeof feedback !== 'undefined' && feedback.length > 0) { %>
+            <% feedback.forEach(item => { %>
+                <div class="bg-white p-6 rounded-2xl shadow-lg border-l-4 
+                    <%= item.status === 'open' ? 'border-red-400' : 
+                        item.status === 'in_progress' ? 'border-yellow-400' :
+                        item.status === 'resolved' ? 'border-green-400' : 'border-gray-400' %>">
+                    
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800 mb-2"><%= item.title %></h3>
+                            <div class="flex items-center space-x-4 text-sm text-gray-600">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
+                                    <%= item.type.replace('_', ' ').toUpperCase() %>
+                                </span>
+                                <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full font-medium 
+                                    <%= item.status === 'open' ? 'bg-red-100 text-red-800' : 
+                                        item.status === 'in_progress' ? 'bg-yellow-100 text-yellow-800' :
+                                        item.status === 'resolved' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                                    <%= item.status.replace('_', ' ').toUpperCase() %>
+                                </span>
+                                <span><%= formatDate(item.createdAt) %></span>
+                                <% if (item.type === 'rating' && item.rating) { %>
+                                    <span class="text-yellow-500">★ <%= item.rating %>/5</span>
+                                <% } %>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-2">
+                            <button onclick="toggleFeedbackDetails('<%= item._id %>')" class="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-200 transition">
+                                Details
+                            </button>
+                            <button onclick="updateFeedbackStatus('<%= item._id %>', 'resolved')" class="bg-green-100 text-green-700 px-4 py-2 rounded-lg hover:bg-green-200 transition">
+                                Mark Resolved
+                            </button>
+                            <form method="POST" action="/admin/delete-feedback/<%= item._id %>" style="display: inline;" onsubmit="return confirm('Delete this feedback?')">
+                                <button type="submit" class="bg-red-100 text-red-700 px-4 py-2 rounded-lg hover:bg-red-200 transition">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="text-gray-700 mb-4">
+                        <%= item.description %>
+                    </div>
+                    
+                    <% if (item.userContact && item.userContact.email) { %>
+                        <div class="text-sm text-gray-600 mb-4">
+                            Contact: <%= item.userContact.email %>
+                            <% if (item.userContact.name) { %> (<%= item.userContact.name %>)<% } %>
+                        </div>
+                    <% } %>
+                    
+                    <!-- Details Panel (Initially Hidden) -->
+                    <div id="feedback-details-<%= item._id %>" class="hidden mt-4 pt-4 border-t border-gray-200">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Update Status</h4>
+                                <form method="POST" action="/admin/update-feedback-status/<%= item._id %>">
+                                    <div class="space-y-3">
+                                        <select name="status" class="w-full p-2 border border-gray-300 rounded-lg">
+                                            <option value="open" <%= item.status === 'open' ? 'selected' : '' %>>Open</option>
+                                            <option value="in_progress" <%= item.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
+                                            <option value="resolved" <%= item.status === 'resolved' ? 'selected' : '' %>>Resolved</option>
+                                            <option value="closed" <%= item.status === 'closed' ? 'selected' : '' %>>Closed</option>
+                                        </select>
+                                        <textarea name="adminNotes" placeholder="Admin notes..." class="w-full p-2 border border-gray-300 rounded-lg" rows="2"><%= item.adminNotes || '' %></textarea>
+                                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                                            Update
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Additional Details</h4>
+                                <div class="space-y-2 text-sm">
+                                    <% if (item.category) { %><p><strong>Category:</strong> <%= item.category %></p><% } %>
+                                    <% if (item.severity) { %><p><strong>Severity:</strong> <%= item.severity %></p><% } %>
+                                    <% if (item.browserInfo) { %><p><strong>Browser:</strong> <%= item.browserInfo %></p><% } %>
+                                    <% if (item.deviceInfo) { %><p><strong>Device:</strong> <%= item.deviceInfo %></p><% } %>
+                                    <% if (item.resolvedBy) { %><p><strong>Resolved By:</strong> <%= item.resolvedBy %></p><% } %>
+                                    <% if (item.resolvedAt) { %><p><strong>Resolved At:</strong> <%= formatDate(item.resolvedAt) %></p><% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="bg-white p-12 rounded-2xl shadow-lg text-center">
+                <div class="text-6xl mb-4">📝</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">No Feedback Found</h3>
+                <p class="text-gray-600">No feedback matches the current filters.</p>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Pagination -->
+    <% if (typeof pagination !== 'undefined' && pagination.pages > 1) { %>
+        <div class="mt-8 flex justify-center space-x-2">
+            <% for (let i = 1; i <= pagination.pages; i++) { %>
+                <a href="?page=<%= i %>&status=<%= filters.status || 'all' %>&type=<%= filters.type || 'all' %>" 
+                   class="px-4 py-2 rounded-lg <%= pagination.current === i ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %> transition">
+                    <%= i %>
+                </a>
+            <% } %>
+        </div>
+    <% } %>
+</div>
+
+<script>
+function toggleFeedbackDetails(id) {
+    const element = document.getElementById('feedback-details-' + id);
+    if (element.classList.contains('hidden')) {
+        element.classList.remove('hidden');
+    } else {
+        element.classList.add('hidden');
+    }
+}
+
+function updateFeedbackStatus(id, status) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/admin/update-feedback-status/' + id;
+    
+    const statusInput = document.createElement('input');
+    statusInput.type = 'hidden';
+    statusInput.name = 'status';
+    statusInput.value = status;
+    
+    form.appendChild(statusInput);
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>

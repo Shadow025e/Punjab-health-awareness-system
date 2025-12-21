@@ -1,0 +1,435 @@
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <div class="inline-block bg-gradient-to-r from-blue-600 to-blue-800 px-8 py-4 rounded-3xl mb-4 shadow-xl">
+            <h1 class="text-4xl font-black text-white">AI-Powered Symptom Checker</h1>
+        </div>
+        <p class="text-lg text-blue-700 font-medium">Advanced Health Analysis • Powered by Google Gemini AI</p>
+        <p class="text-sm text-gray-600 mt-2">Confidential • Instant Analysis • Punjab Healthcare Context</p>
+    </div>
+
+    <!-- Main Symptom Input -->
+    <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-blue-100 mb-8">
+        <div class="flex items-start gap-4 mb-6">
+            <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <div class="flex-1">
+                <h2 class="text-2xl font-black text-blue-900 mb-2">Describe Your Symptoms</h2>
+                <p class="text-sm text-gray-600">Be specific about location, duration, and severity for accurate analysis</p>
+            </div>
+        </div>
+
+        <form id="symptomForm" class="space-y-4">
+            <textarea 
+                id="symptomsInput"
+                name="userSymptoms" 
+                required 
+                rows="4"
+                placeholder="Example: Fever for 3 days, severe headache, body pain, fatigue, loss of appetite"
+                class="w-full px-6 py-4 rounded-2xl bg-blue-50 border-2 border-blue-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none text-blue-900 placeholder-gray-400 transition"
+            ></textarea>
+            
+            <!-- Quick symptom buttons -->
+            <div class="flex flex-wrap gap-2">
+                <p class="w-full text-xs text-gray-500 mb-1 font-medium">Quick add common symptoms:</p>
+                <button type="button" onclick="addSymptom('Fever')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">🤒 Fever</button>
+                <button type="button" onclick="addSymptom('Headache')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">🤕 Headache</button>
+                <button type="button" onclick="addSymptom('Cough')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">😷 Cough</button>
+                <button type="button" onclick="addSymptom('Body Pain')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">💪 Body Pain</button>
+                <button type="button" onclick="addSymptom('Nausea')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">🤢 Nausea</button>
+                <button type="button" onclick="addSymptom('Diarrhea')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">💩 Diarrhea</button>
+                <button type="button" onclick="addSymptom('Weakness')" class="px-4 py-2 bg-white border-2 border-blue-200 rounded-full text-sm font-semibold hover:bg-blue-50 hover:border-blue-400 transition">😓 Weakness</button>
+            </div>
+
+            <button 
+                type="submit" 
+                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold px-8 py-5 rounded-2xl transition duration-300 shadow-xl flex items-center justify-center gap-3 group"
+            >
+                <svg class="w-6 h-6 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span class="text-lg">Analyze with AI</span>
+            </button>
+        </form>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden mt-6 text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600 mb-3"></div>
+            <p class="text-blue-600 font-bold">AI is analyzing your symptoms...</p>
+            <p class="text-xs text-gray-500">This may take 5-10 seconds</p>
+        </div>
+    </div>
+
+    <!-- AI Analysis Results -->
+    <div id="aiResults" class="hidden space-y-6">
+        <!-- Will be populated by JavaScript -->
+    </div>
+
+    <!-- Chat with AI -->
+    <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-blue-100 mb-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-blue-700 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                </svg>
+            </div>
+            <h2 class="text-xl font-black text-blue-900">Ask AI Health Assistant</h2>
+        </div>
+        
+        <div id="chatMessages" class="space-y-3 mb-4 max-h-96 overflow-y-auto"></div>
+        
+        <form id="chatForm" class="flex gap-2">
+            <input 
+                type="text" 
+                id="chatInput"
+                placeholder="Ask any health question (e.g., 'What are dengue symptoms?')"
+                class="flex-1 px-5 py-3 rounded-xl bg-blue-50 border-2 border-blue-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+            >
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold transition shadow-lg">
+                Send
+            </button>
+        </form>
+    </div>
+
+    <!-- Emergency Banner -->
+    <div class="bg-red-600 p-8 rounded-[2.5rem] text-white text-center mb-8 shadow-xl">
+        <h3 class="text-2xl font-black mb-2">⚠️ MEDICAL EMERGENCY?</h3>
+        <p class="mb-4 text-red-100">For life-threatening conditions, seek immediate medical attention</p>
+        <div class="flex justify-center gap-4 flex-wrap">
+            <a href="tel:108" class="bg-white text-red-600 px-8 py-3 rounded-full font-bold hover:bg-red-50 transition shadow-lg">📞 Call 108 (Ambulance)</a>
+            <a href="tel:102" class="bg-white text-red-600 px-8 py-3 rounded-full font-bold hover:bg-red-50 transition shadow-lg">🚑 Call 102 (Patient Transport)</a>
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="bg-yellow-50 border-2 border-yellow-300 p-6 rounded-[2.5rem] text-center">
+        <p class="text-sm text-yellow-900 leading-relaxed">
+            <strong>⚠️ Important Disclaimer:</strong> This AI-powered tool provides general health information only. 
+            It is NOT a substitute for professional medical advice, diagnosis, or treatment. 
+            Always consult qualified healthcare providers at <strong>GMCH Patiala, Civil Hospital, or nearest PHC</strong> 
+            for accurate diagnosis and treatment. Free consultations available at government hospitals.
+        </p>
+    </div>
+</div>
+
+<script>
+let conversationHistory = [];
+
+// Add symptom to textarea
+function addSymptom(symptom) {
+    const textarea = document.getElementById('symptomsInput');
+    const current = textarea.value.trim();
+    textarea.value = current ? `${current}, ${symptom}` : symptom;
+    textarea.focus();
+}
+
+// Handle symptom form submission
+document.getElementById('symptomForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const symptoms = document.getElementById('symptomsInput').value.trim();
+    if (!symptoms) return;
+
+    // Show loading
+    document.getElementById('loadingState').classList.remove('hidden');
+    document.getElementById('aiResults').classList.add('hidden');
+
+    try {
+        const response = await fetch('/api/ai/analyze-symptoms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ symptoms })
+        });
+
+        const data = await response.json();
+        
+        // Hide loading
+        document.getElementById('loadingState').classList.add('hidden');
+        
+        // Display results
+        displayAIResults(data);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('loadingState').classList.add('hidden');
+        alert('Error analyzing symptoms. Please try again or call 1800-180-1104');
+    }
+});
+
+// Display AI analysis results
+function displayAIResults(data) {
+    const resultsDiv = document.getElementById('aiResults');
+    const analysis = data.analysis;
+    
+    const severityColors = {
+        'Low': 'green',
+        'Medium': 'yellow',
+        'High': 'orange',
+        'Critical': 'red'
+    };
+    
+    const color = severityColors[analysis.severity] || 'blue';
+    
+    let html = `
+        <!-- Severity Alert -->
+        <div class="bg-${color}-50 border-l-8 border-${color}-500 p-6 rounded-2xl">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-${color}-500 rounded-xl flex items-center justify-center shrink-0">
+                    <span class="text-2xl">⚠️</span>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-xl font-black text-${color}-900 mb-2">Severity: ${analysis.severity}</h3>
+                    <p class="text-${color}-800 font-bold">${analysis.urgency}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Possible Conditions -->
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-blue-100">
+            <h3 class="text-2xl font-black text-blue-900 mb-6 flex items-center gap-2">
+                <span>🔍</span> Possible Conditions
+            </h3>
+            <div class="space-y-4">
+                ${analysis.possibleConditions.map(condition => `
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-200">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="text-xl font-bold text-blue-900">${condition.name}</h4>
+                            <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                                ${condition.matchPercentage}% Match
+                            </span>
+                        </div>
+                        <p class="text-gray-700 mb-3">${condition.reasoning}</p>
+                        ${condition.riskFactors && condition.riskFactors.length > 0 ? `
+                            <div class="mt-3">
+                                <p class="text-xs font-bold text-gray-600 mb-1">Risk Factors:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    ${condition.riskFactors.map(rf => `
+                                        <span class="bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs">${rf}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="bg-gradient-to-br from-purple-50 to-blue-50 p-8 rounded-3xl shadow-lg border-2 border-purple-200">
+            <h3 class="text-2xl font-black text-purple-900 mb-6 flex items-center gap-2">
+                <span>🤖</span> AI Recommendations
+            </h3>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Immediate Actions -->
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <h4 class="font-bold text-red-700 mb-3 flex items-center gap-2">
+                        <span>⚡</span> Immediate Actions
+                    </h4>
+                    <ul class="space-y-2">
+                        ${analysis.aiRecommendations.immediate.map(action => `
+                            <li class="flex items-start gap-2 text-sm">
+                                <span class="text-red-500 shrink-0">▸</span>
+                                <span>${action}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <!-- Home Care -->
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <h4 class="font-bold text-green-700 mb-3 flex items-center gap-2">
+                        <span>🏠</span> Home Care
+                    </h4>
+                    <ul class="space-y-2">
+                        ${analysis.aiRecommendations.homeCare.map(care => `
+                            <li class="flex items-start gap-2 text-sm">
+                                <span class="text-green-500 shrink-0">▸</span>
+                                <span>${care}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <!-- Preventive Measures -->
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <h4 class="font-bold text-blue-700 mb-3 flex items-center gap-2">
+                        <span>🛡️</span> Prevention
+                    </h4>
+                    <ul class="space-y-2">
+                        ${analysis.aiRecommendations.preventive.map(prev => `
+                            <li class="flex items-start gap-2 text-sm">
+                                <span class="text-blue-500 shrink-0">▸</span>
+                                <span>${prev}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <!-- When to Seek Help -->
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <h4 class="font-bold text-orange-700 mb-3 flex items-center gap-2">
+                        <span>⏰</span> When to Seek Help
+                    </h4>
+                    <p class="text-sm text-gray-700">${analysis.aiRecommendations.whenToSeek}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Red Flags -->
+        ${analysis.redFlags && analysis.redFlags.length > 0 ? `
+            <div class="bg-red-50 border-2 border-red-300 p-6 rounded-2xl">
+                <h3 class="text-xl font-black text-red-900 mb-4 flex items-center gap-2">
+                    <span>🚨</span> Warning Signs - Seek Immediate Help If You Experience:
+                </h3>
+                <div class="grid md:grid-cols-2 gap-3">
+                    ${analysis.redFlags.map(flag => `
+                        <div class="flex items-start gap-2 bg-white p-3 rounded-xl">
+                            <span class="text-red-500 shrink-0">⚠️</span>
+                            <span class="text-sm font-medium text-red-800">${flag}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        ` : ''}
+
+        <!-- Nearby Help -->
+        <div class="bg-blue-900 text-white p-8 rounded-3xl shadow-xl">
+            <h3 class="text-2xl font-black mb-6 flex items-center gap-2">
+                <span>📍</span> Nearby Help in Punjab
+            </h3>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-bold mb-3 text-blue-200">🏥 Hospitals</h4>
+                    <ul class="space-y-2">
+                        ${analysis.nearbyHelp.hospitals.map(hospital => `
+                            <li class="text-sm bg-white/10 p-3 rounded-xl">${hospital}</li>
+                        `).join('')}
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-3 text-blue-200">📞 Helplines</h4>
+                    <ul class="space-y-2">
+                        ${analysis.nearbyHelp.helplines.map(helpline => `
+                            <li class="text-sm bg-white/10 p-3 rounded-xl">${helpline}</li>
+                        `).join('')}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lifestyle Advice -->
+        ${analysis.lifestyle ? `
+            <div class="bg-green-50 p-8 rounded-3xl border border-green-200">
+                <h3 class="text-2xl font-black text-green-900 mb-6 flex items-center gap-2">
+                    <span>🍎</span> Lifestyle Recommendations
+                </h3>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl">
+                        <h4 class="font-bold text-green-700 mb-3">🍽️ Diet</h4>
+                        <ul class="space-y-2">
+                            ${analysis.lifestyle.diet.map(item => `
+                                <li class="text-sm flex items-start gap-2">
+                                    <span class="text-green-500">✓</span>
+                                    <span>${item}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl">
+                        <h4 class="font-bold text-green-700 mb-3">🏃 Activities</h4>
+                        <ul class="space-y-2">
+                            ${analysis.lifestyle.activities.map(item => `
+                                <li class="text-sm flex items-start gap-2">
+                                    <span class="text-green-500">✓</span>
+                                    <span>${item}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        ` : ''}
+    `;
+    
+    resultsDiv.innerHTML = html;
+    resultsDiv.classList.remove('hidden');
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Handle chat
+document.getElementById('chatForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const input = document.getElementById('chatInput');
+    const question = input.value.trim();
+    if (!question) return;
+
+    // Add user message
+    addChatMessage(question, 'user');
+    input.value = '';
+
+    // Add thinking indicator
+    const thinkingId = addChatMessage('AI is thinking...', 'ai', true);
+
+    try {
+        const response = await fetch('/api/ai/ask-question', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question, conversationHistory })
+        });
+
+        const data = await response.json();
+        
+        // Remove thinking indicator
+        document.getElementById(thinkingId).remove();
+        
+        // Add AI response
+        addChatMessage(data.answer, 'ai');
+        
+        // Update conversation history
+        conversationHistory.push(
+            { role: 'user', content: question },
+            { role: 'ai', content: data.answer }
+        );
+        
+    } catch (error) {
+        document.getElementById(thinkingId).remove();
+        addChatMessage('Sorry, I encountered an error. Please try again.', 'ai');
+    }
+});
+
+function addChatMessage(message, sender, isTemp = false) {
+    const messagesDiv = document.getElementById('chatMessages');
+    const messageId = 'msg-' + Date.now();
+    
+    const messageHTML = `
+        <div id="${messageId}" class="flex ${sender === 'user' ? 'justify-end' : 'justify-start'} animate-fadeIn">
+            <div class="${sender === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800'} 
+                        px-5 py-3 rounded-2xl max-w-[80%] shadow-lg border ${sender === 'user' ? 'border-blue-700' : 'border-gray-200'}">
+                <p class="text-sm whitespace-pre-wrap leading-relaxed">${message}</p>
+            </div>
+        </div>
+    `;
+    
+    messagesDiv.insertAdjacentHTML('beforeend', messageHTML);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    
+    return messageId;
+}
+</script>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn {
+    animation: fadeIn 0.3s ease;
+}
+</style>

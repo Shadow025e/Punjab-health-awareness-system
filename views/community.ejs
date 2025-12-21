@@ -1,0 +1,197 @@
+<div class="max-w-6xl mx-auto py-12 px-4">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+        <div>
+            <h1 class="text-4xl font-black text-blue-900 mb-2">Recovery Stories</h1>
+            <p class="text-gray-600 font-medium">Real experiences from our community members</p>
+        </div>
+        <% if (currentUser) { %>
+            <button onclick="toggleForm()" id="toggleBtn" class="bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-700 transition shadow-xl shadow-blue-100">
+                + Share Your Journey
+            </button>
+        <% } else { %>
+            <a href="/user/login" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-bold hover:from-blue-700 hover:to-blue-800 transition shadow-xl">
+                Login to Share Your Story
+            </a>
+        <% } %>
+    </div>
+
+    <% if (currentUser) { %>
+    <div id="storyForm" class="hidden mb-16 animate-in fade-in duration-500">
+        <div class="bg-white rounded-[2.5rem] p-10 shadow-xl border border-blue-100">
+            <h2 class="text-2xl font-black text-blue-900 mb-8">
+                Share Your Recovery Journey
+            </h2>
+            <form action="/community/add" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Your Name</label>
+                    <input type="text" name="userName" value="<%= currentUser.name %>" readonly class="w-full p-4 bg-gray-100 rounded-2xl border border-gray-300 outline-none text-gray-600 cursor-not-allowed">
+                    <p class="text-xs text-gray-500 mt-1">Your name will be displayed with your story</p>
+                </div>
+                
+                <input type="text" name="diseaseName" placeholder="Disease Name (e.g. Malaria)" required class="p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-400 md:col-span-2">
+                
+                <textarea name="symptoms" placeholder="What were the symptoms?" required class="md:col-span-2 p-4 bg-gray-50 rounded-2xl border outline-none h-24 focus:border-blue-400"></textarea>
+                <textarea name="feelings" placeholder="How did you used to feel (Physically/Emotionally)?" required class="md:col-span-2 p-4 bg-gray-50 rounded-2xl border outline-none h-24 focus:border-blue-400"></textarea>
+                <textarea name="recoveryPath" placeholder="How did you recover? (Medication/Lifestyle changes)" required class="md:col-span-2 p-4 bg-gray-50 rounded-2xl border outline-none h-24 focus:border-blue-400"></textarea>
+                
+                <input type="text" name="doctorConsulted" placeholder="Doctor/Clinic Consulted" class="p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-400">
+                <input type="text" name="recoveryDuration" placeholder="Days to recover (e.g. 10 Days)" class="p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-400">
+                
+                <textarea name="lifestyleAtThatTime" placeholder="How was your lifestyle during that moment?" class="md:col-span-2 p-4 bg-gray-50 rounded-2xl border outline-none h-24 focus:border-blue-400"></textarea>
+                
+                <div class="md:col-span-2 flex gap-4">
+                    <button type="submit" class="flex-grow bg-blue-600 text-white font-black py-5 rounded-2xl hover:bg-blue-800 transition shadow-lg">Submit My Story</button>
+                    <button type="button" onclick="toggleForm()" class="px-8 bg-gray-100 text-gray-500 font-bold rounded-2xl hover:bg-gray-200 transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <% } %>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10" id="storiesContainer">
+        <% stories.forEach(story => { %>
+            <div class="bg-white rounded-[3rem] border border-blue-50 shadow-sm flex flex-col hover:shadow-xl transition-all duration-300" data-story-id="<%= story._id %>">
+                <div class="p-8 pb-4 flex items-center gap-4">
+                    <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-black text-xl">
+                        <%= story.userName.charAt(0) %>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-blue-900 leading-none"><%= story.userName %></h3>
+                        <p class="text-blue-500 text-xs font-bold uppercase mt-1">Defeated <%= story.diseaseName %></p>
+                    </div>
+                </div>
+
+                <div class="p-8 pt-0 space-y-6 flex-grow">
+                    <div class="bg-blue-50/50 p-5 rounded-[2rem] border border-blue-100">
+                        <p class="text-blue-900 font-medium italic text-sm">"<%= story.feelings %>"</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 text-sm">
+                        <div>
+                            <span class="block text-[10px] font-black text-gray-400 uppercase">The Symptoms</span>
+                            <p class="text-gray-700 font-medium"><%= story.symptoms %></p>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] font-black text-gray-400 uppercase">The Recovery</span>
+                            <p class="text-gray-700 font-medium"><%= story.recoveryPath %></p>
+                        </div>
+                        <div class="pt-4 border-t border-gray-100 grid grid-cols-2 gap-2">
+                            <div>
+                                <span class="block text-[10px] font-black text-gray-400 uppercase">Lifestyle Then</span>
+                                <p class="text-xs text-gray-500"><%= story.lifestyleAtThatTime %></p>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-black text-gray-400 uppercase">Physician</span>
+                                <p class="text-xs text-gray-500">Dr. <%= story.doctorConsulted %></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-b-[3rem] border-t border-gray-100 flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-white px-3 py-1 rounded-full text-[10px] font-black text-blue-600 border shadow-sm">
+                            ⏱ <%= story.recoveryDuration %>
+                        </span>
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-bold">
+                        Posted <%= new Date(story.createdAt).toLocaleDateString() %>
+                    </span>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<script>
+    function toggleForm() {
+        const form = document.getElementById('storyForm');
+        const btn = document.getElementById('toggleBtn');
+        form.classList.toggle('hidden');
+        btn.textContent = form.classList.contains('hidden') ? '+ Share Your Journey' : 'Close Form';
+    }
+    
+    // Real-time new story notifications
+    socket.on('new-story', (story) => {
+        console.log('📖 New story received:', story);
+        showStoryNotification();
+        addNewStory(story);
+    });
+    
+    function showStoryNotification() {
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-24 right-6 bg-blue-600 text-white px-6 py-4 rounded-2xl shadow-2xl z-50 animate-slideInRight';
+        notification.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+                </span>
+                <div>
+                    <p class="font-bold">New Recovery Story!</p>
+                    <p class="text-sm text-blue-100">Someone shared their journey</p>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.classList.add('animate-slideOutRight');
+            setTimeout(() => notification.remove(), 500);
+        }, 5000);
+    }
+    
+    function addNewStory(story) {
+        const container = document.getElementById('storiesContainer');
+        
+        const storyCard = document.createElement('div');
+        storyCard.className = 'bg-white rounded-[3rem] border border-blue-50 shadow-sm flex flex-col hover:shadow-xl transition-all duration-300 animate-scaleIn';
+        storyCard.dataset.storyId = story._id;
+        
+        storyCard.innerHTML = `
+            <div class="p-8 pb-4 flex items-center gap-4">
+                <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-black text-xl">
+                    ${story.userName.charAt(0)}
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-blue-900 leading-none">${story.userName}</h3>
+                    <p class="text-blue-500 text-xs font-bold uppercase mt-1">Defeated ${story.diseaseName}</p>
+                </div>
+            </div>
+
+            <div class="p-8 pt-0 space-y-6 flex-grow">
+                <div class="bg-blue-50/50 p-5 rounded-[2rem] border border-blue-100">
+                    <p class="text-blue-900 font-medium italic text-sm">"${story.feelings}"</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 text-sm">
+                    <div>
+                        <span class="block text-[10px] font-black text-gray-400 uppercase">The Symptoms</span>
+                        <p class="text-gray-700 font-medium">${story.symptoms}</p>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-black text-gray-400 uppercase">The Recovery</span>
+                        <p class="text-gray-700 font-medium">${story.recoveryPath}</p>
+                    </div>
+                    <div class="pt-4 border-t border-gray-100 grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="block text-[10px] font-black text-gray-400 uppercase">Lifestyle Then</span>
+                            <p class="text-gray-600 text-xs">${story.lifestyleAtThatTime}</p>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] font-black text-gray-400 uppercase">Recovery Time</span>
+                            <p class="text-gray-600 text-xs">${story.recoveryDuration}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-5 rounded-b-[3rem] mt-auto border-t border-blue-100">
+                <p class="text-blue-800 font-bold text-xs">✅ Doctor Consulted: ${story.doctorConsulted}</p>
+            </div>
+        `;
+        
+        container.insertBefore(storyCard, container.firstChild);
+    }
+</script>
